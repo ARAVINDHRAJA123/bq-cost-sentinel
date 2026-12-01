@@ -81,6 +81,6 @@ records — **14 tests, zero live BigQuery calls needed** to verify the logic.
 ---
 
 Built by [Aravindhraja R](https://github.com/ARAVINDHRAJA123) · pairs well with
-[QueryDoctor](https://github.com/ARAVINDHRAJA123/querydoctor) (fix the query *before*
+[QueryDoctor](https://querydoctor-616665622891.asia-south1.run.app) (fix the query *before*
 you run it) and [SQL Review Agent](https://github.com/ARAVINDHRAJA123/sql-review-agent)
 (AI-assisted review while you write it).
