@@ -1,20 +1,22 @@
-"""CLI entry point: `bq-sentinel --days 7 [--project X] [--out report.md]`"""
+"""CLI entry point: `bq-sentinel --days 7 [--project X] [--format markdown|json] [--fail-over-usd N] [--out report.md]`"""
 from __future__ import annotations
 
 import argparse
 import sys
 
-from .analyzer import analyze, render_markdown
+from .analyzer import analyze, render_json, render_markdown
 from .fetch import fetch_jobs
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Find wasteful/costly BigQuery queries from job history.")
     p.add_argument("--days", type=int, default=7, help="Look-back window in days (default 7)")
     p.add_argument("--project", default=None, help="GCP project (defaults to $GCP_PROJECT)")
     p.add_argument("--location", default=None, help="BQ region for INFORMATION_SCHEMA (default $BQ_LOCATION or US)")
-    p.add_argument("--out", default=None, help="Write the Markdown report to this file instead of stdout")
-    args = p.parse_args()
+    p.add_argument("--format", choices=("markdown", "json"), default="markdown", help="Output format (default markdown)")
+    p.add_argument("--fail-over-usd", type=float, default=None, help="Exit 1 if total cost exceeds this USD amount")
+    p.add_argument("--out", default=None, help="Write the report to this file instead of stdout")
+    args = p.parse_args(argv)
 
     try:
         jobs = fetch_jobs(window_days=args.days, project=args.project, location=args.location)
@@ -23,14 +25,17 @@ def main() -> None:
         sys.exit(1)
 
     report = analyze(jobs, window_days=args.days)
-    md = render_markdown(report)
+    output = render_json(report) if args.format == "json" else render_markdown(report)
 
     if args.out:
-        with open(args.out, "w") as f:
-            f.write(md)
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write(output)
         print(f"Report written to {args.out}")
     else:
-        print(md)
+        print(output)
+
+    if args.fail_over_usd is not None and report.total_cost_usd > args.fail_over_usd:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

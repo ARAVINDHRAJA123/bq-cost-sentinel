@@ -10,6 +10,7 @@ touches the network.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -163,3 +164,33 @@ def render_markdown(report: Report) -> str:
         lines.append(f"- ${j.cost_usd:.4f} · {j.creation_time:%Y-%m-%d %H:%M} · `{snippet}...`")
 
     return "\n".join(lines) + "\n"
+
+
+def render_json(report: Report) -> str:
+    payload = {
+        "window_days": report.window_days,
+        "total_jobs": report.total_jobs,
+        "total_cost_usd": report.total_cost_usd,
+        "total_bytes_billed": report.total_bytes_billed,
+        "potential_savings_usd": report.potential_savings_usd,
+        "findings": [
+            {
+                "severity": f.severity,
+                "title": f.title,
+                "detail": f.detail,
+                "cost_usd": round(f.cost_usd, 4),
+            }
+            for f in report.findings
+        ],
+        "top_costly": [
+            {
+                "cost_usd": j.cost_usd,
+                "bytes_billed": j.bytes_billed,
+                "creation_time": j.creation_time.isoformat(),
+                "user_email": j.user_email,
+                "query_preview": " ".join(j.query.split())[:120],
+            }
+            for j in report.top_costly
+        ],
+    }
+    return json.dumps(payload, indent=2)

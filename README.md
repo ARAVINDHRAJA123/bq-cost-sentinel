@@ -84,3 +84,18 @@ Built by [Aravindhraja R](https://github.com/ARAVINDHRAJA123) · pairs well with
 [QueryDoctor](https://querydoctor-616665622891.asia-south1.run.app) (fix the query *before*
 you run it) and [SQL Review Agent](https://github.com/ARAVINDHRAJA123/sql-review-agent)
 (AI-assisted review while you write it).
+
+---
+
+## CI / JSON Mode & Agent Skill
+
+```bash
+bq-sentinel --days 7 --format json
+bq-sentinel --days 7 --fail-over-usd 50.0
+```
+
+Includes `AGENTS.md` and `.github/skills/bq-cost-sentinel/SKILL.md`.
+
+## License
+
+[MIT](LICENSE)
