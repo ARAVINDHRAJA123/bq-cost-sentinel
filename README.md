@@ -94,6 +94,9 @@ bq-sentinel --days 7 --format json
 bq-sentinel --days 7 --fail-over-usd 50.0
 ```
 
+Exit codes: `0` OK, `1` budget exceeded, `2` could not fetch job history.
+JSON output leaves out `user_email` unless you pass `--include-user-email`.
+
 Includes `AGENTS.md` and `.github/skills/bq-cost-sentinel/SKILL.md`.
 
 ## License
