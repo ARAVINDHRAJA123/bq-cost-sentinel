@@ -34,3 +34,28 @@ def test_cli_json_output_and_budget_gate(capsys) -> None:
         with pytest.raises(SystemExit) as exc:
             cli.main(["--days", "7", "--format", "json", "--fail-over-usd", "5.0"])
         assert exc.value.code == 1
+
+
+def test_cli_json_omits_user_email_unless_requested(capsys) -> None:
+    jobs = _sample_jobs()
+    jobs[0].user_email = "someone@example.com"
+    with patch("sentinel.cli.fetch_jobs", return_value=jobs):
+        cli.main(["--format", "json"])
+        top = json.loads(capsys.readouterr().out)["top_costly"]
+        assert top and all("user_email" not in row for row in top)
+
+    with patch("sentinel.cli.fetch_jobs", return_value=jobs):
+        cli.main(["--format", "json", "--include-user-email"])
+        top = json.loads(capsys.readouterr().out)["top_costly"]
+        assert top[0]["user_email"] == "someone@example.com"
+
+
+def test_cli_fetch_error_exits_2_not_budget_code(capsys) -> None:
+    with patch("sentinel.cli.fetch_jobs", side_effect=RuntimeError("no credentials")):
+        with pytest.raises(SystemExit) as exc:
+            cli.main(["--fail-over-usd", "1.0"])
+    assert exc.value.code == cli.EXIT_ERROR == 2
+    assert "no credentials" in capsys.readouterr().err
+
+    with patch("sentinel.cli.fetch_jobs", return_value=[]):
+        cli.main(["--fail-over-usd", "1.0"])  # under budget: no exit

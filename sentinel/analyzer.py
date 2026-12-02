@@ -166,7 +166,18 @@ def render_markdown(report: Report) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_json(report: Report) -> str:
+def render_json(report: Report, *, include_user_email: bool = False) -> str:
+    def _job(j: JobRecord) -> dict:
+        row = {
+            "cost_usd": j.cost_usd,
+            "bytes_billed": j.bytes_billed,
+            "creation_time": j.creation_time.isoformat(),
+            "query_preview": " ".join(j.query.split())[:120],
+        }
+        if include_user_email:
+            row["user_email"] = j.user_email
+        return row
+
     payload = {
         "window_days": report.window_days,
         "total_jobs": report.total_jobs,
@@ -182,15 +193,6 @@ def render_json(report: Report) -> str:
             }
             for f in report.findings
         ],
-        "top_costly": [
-            {
-                "cost_usd": j.cost_usd,
-                "bytes_billed": j.bytes_billed,
-                "creation_time": j.creation_time.isoformat(),
-                "user_email": j.user_email,
-                "query_preview": " ".join(j.query.split())[:120],
-            }
-            for j in report.top_costly
-        ],
+        "top_costly": [_job(j) for j in report.top_costly],
     }
     return json.dumps(payload, indent=2)
